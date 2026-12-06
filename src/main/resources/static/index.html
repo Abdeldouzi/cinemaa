@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cinéma Lumière — Administration</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <span class="brand-mark">L</span>
+            <div>
+                <strong>Cinéma Lumière</strong>
+                <small>Administration</small>
+            </div>
+        </div>
+
+        <nav class="nav">
+            <button class="nav-link active" data-page="dashboard" onclick="afficherPage('dashboard')">Tableau de bord</button>
+            <button class="nav-link" data-page="films" onclick="afficherPage('films')">Films</button>
+            <button class="nav-link" data-page="salles" onclick="afficherPage('salles')">Salles</button>
+            <button class="nav-link" data-page="seances" onclick="afficherPage('seances')">Séances</button>
+        </nav>
+
+        <p class="side-note">Gestion des films, des salles et de la programmation.</p>
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <button class="menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')" aria-label="Ouvrir le menu">☰</button>
+            <span class="crumb">Cinéma Lumière / <strong id="pageTitle">Tableau de bord</strong></span>
+        </header>
+
+        <div id="toast" class="toast" role="status"></div>
+
+        <section class="page active" id="page-dashboard">
+            <div class="page-head">
+                <div>
+                    <h1>Tableau de bord</h1>
+                    <p>Le cinéma en un coup d'œil.</p>
+                </div>
+                <button class="btn btn-primary" onclick="afficherPage('seances')">Programmer une séance</button>
+            </div>
+
+            <div class="stats">
+                <div class="stat"><span>Films à l'affiche</span><strong id="statFilms">—</strong></div>
+                <div class="stat"><span>Salles actives</span><strong id="statSalles">—</strong></div>
+                <div class="stat"><span>Séances prévues</span><strong id="statSeances">—</strong></div>
+            </div>
+
+            <div class="card">
+                <div class="card-head">
+                    <h2>Projections du jour</h2>
+                    <button class="link" onclick="afficherPage('seances')">Voir tout le planning</button>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr><th>Film</th><th>Salle</th><th>Début</th><th>Fin</th><th>Tarif</th></tr>
+                        </thead>
+                        <tbody id="seancesJourBody">
+                        <tr><td colspan="5" class="empty">Chargement…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section class="page" id="page-films">
+            <div class="page-head">
+                <div>
+                    <h1>Films</h1>
+                    <p>Le catalogue des œuvres projetées ou à venir.</p>
+                </div>
+            </div>
+
+            <div class="card" style="margin-bottom: 18px;">
+                <h2 id="filmFormTitre" style="margin-top:0;">Ajouter un film</h2>
+                <form id="filmForm">
+                    <input type="hidden" id="filmId">
+
+                    <label for="filmTitre">Titre *</label>
+                    <input type="text" id="filmTitre" placeholder="Ex : Dune : Deuxième Partie">
+
+                    <label for="filmRealisateur">Réalisateur *</label>
+                    <input type="text" id="filmRealisateur" placeholder="Ex : Denis Villeneuve">
+
+                    <div class="row">
+                        <div>
+                            <label for="filmDuree">Durée (min) *</label>
+                            <input type="number" id="filmDuree" min="1" placeholder="Ex : 166">
+                        </div>
+                        <div>
+                            <label for="filmDateSortie">Date de sortie *</label>
+                            <input type="date" id="filmDateSortie">
+                        </div>
+                    </div>
+
+                    <label for="filmGenre">Genre *</label>
+                    <input type="text" id="filmGenre" placeholder="Ex : Science-fiction">
+
+                    <label for="filmSynopsis">Synopsis *</label>
+                    <textarea id="filmSynopsis" rows="3" placeholder="Résumé en quelques lignes"></textarea>
+
+                    <div id="filmError" class="msg msg-error"></div>
+                    <div id="filmSuccess" class="msg" style="background:#e8f5e9;color:#1b5e20;border:1px solid #a5d6a7;"></div>
+
+                    <div style="margin-top: 18px; display:flex; gap:10px;">
+                        <button type="submit" class="btn btn-primary" id="filmSubmitBtn">Ajouter le film</button>
+                        <button type="button" class="btn btn-ghost" id="filmCancelBtn" onclick="annulerModificationFilm()" style="display:none;">Annuler</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="toolbar">
+                <input type="search" id="filmSearch" placeholder="Rechercher par titre ou genre…">
+                <button class="btn btn-dark" onclick="rechercherFilms()">Rechercher</button>
+                <button class="btn btn-ghost" onclick="chargerFilms()">Tout voir</button>
+            </div>
+
+            <div class="card">
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr><th>ID</th><th>Titre</th><th>Réalisateur</th><th>Durée</th><th>Genre</th><th>Sortie</th><th>Synopsis</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody id="filmsBody">
+                        <tr><td colspan="8" class="empty">Chargement…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section class="page" id="page-salles">
+            <div class="page-head">
+                <div>
+                    <h1>Salles</h1>
+                    <p>Capacité et équipement de chaque salle du complexe.</p>
+                </div>
+            </div>
+
+            <div class="card" style="margin-bottom: 18px;">
+                <h2 id="salleFormTitre" style="margin-top:0;">Ajouter une salle</h2>
+                <form id="salleForm">
+                    <input type="hidden" id="salleId">
+
+                    <label for="salleNom">Nom ou numéro *</label>
+                    <input type="text" id="salleNom" placeholder="Ex : Salle Prestige">
+
+                    <label for="salleCapacite">Capacité (places assises) *</label>
+                    <input type="number" id="salleCapacite" min="1" placeholder="Ex : 150">
+
+                    <label for="salleEquipement">Équipement *</label>
+                    <select id="salleEquipement">
+                        <option value="">-- Sélectionnez --</option>
+                        <option value="Standard">Standard</option>
+                        <option value="3D">3D</option>
+                        <option value="IMAX">IMAX</option>
+                        <option value="Dolby Atmos">Dolby Atmos</option>
+                    </select>
+
+                    <div id="salleError" class="msg msg-error"></div>
+                    <div id="salleSuccess" class="msg" style="background:#e8f5e9;color:#1b5e20;border:1px solid #a5d6a7;"></div>
+
+                    <div style="margin-top: 18px; display:flex; gap:10px;">
+                        <button type="submit" class="btn btn-primary" id="salleSubmitBtn">Ajouter la salle</button>
+                        <button type="button" class="btn btn-ghost" id="salleCancelBtn" onclick="annulerModificationSalle()" style="display:none;">Annuler</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="room-grid" id="sallesGrid">
+                <p class="empty">Chargement…</p>
+            </div>
+        </section>
+
+        <section class="page" id="page-seances">
+            <div class="page-head">
+                <div>
+                    <h1>Séances</h1>
+                    <p>La programmation des projections.</p>
+                </div>
+            </div>
+
+            <div class="card" style="margin-bottom: 18px;">
+                <h2 id="seanceFormTitre" style="margin-top:0;">Programmer une séance</h2>
+                <form id="seanceForm">
+                    <input type="hidden" id="seanceId">
+
+                    <label for="seanceFilm">Film *</label>
+                    <select id="seanceFilm">
+                        <option value="">-- Chargement des films --</option>
+                    </select>
+
+                    <label for="seanceSalle">Salle *</label>
+                    <select id="seanceSalle">
+                        <option value="">-- Chargement des salles --</option>
+                    </select>
+
+                    <div class="row">
+                        <div>
+                            <label for="seanceDate">Date *</label>
+                            <input type="date" id="seanceDate">
+                        </div>
+                        <div>
+                            <label for="seanceHeure">Heure de début *</label>
+                            <input type="time" id="seanceHeure">
+                        </div>
+                    </div>
+
+                    <label for="seanceTarif">Tarif (€) *</label>
+                    <input type="number" id="seanceTarif" step="0.01" min="0" placeholder="Ex : 11.50">
+
+                    <div id="seanceError" class="msg msg-error"></div>
+                    <div id="seanceSuccess" class="msg" style="background:#e8f5e9;color:#1b5e20;border:1px solid #a5d6a7;"></div>
+
+                    <div style="margin-top: 18px; display:flex; gap:10px;">
+                        <button type="submit" class="btn btn-primary" id="seanceSubmitBtn">Enregistrer la séance</button>
+                        <button type="button" class="btn btn-ghost" id="seanceCancelBtn" onclick="annulerModificationSeance()" style="display:none;">Annuler</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="toolbar">
+                <select id="filtreSalle" onchange="filtrerSeances()">
+                    <option value="">Toutes les salles</option>
+                </select>
+                <select id="filtreFilm" onchange="filtrerSeances()">
+                    <option value="">Tous les films</option>
+                </select>
+                <button class="btn btn-ghost" onclick="chargerSeances()">Tout voir</button>
+            </div>
+
+            <div class="card">
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr><th>ID</th><th>Film</th><th>Salle</th><th>Date</th><th>Début</th><th>Fin</th><th>Tarif</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody id="seancesBody">
+                        <tr><td colspan="8" class="empty">Chargement…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
