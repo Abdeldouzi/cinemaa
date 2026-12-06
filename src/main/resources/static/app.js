@@ -181,9 +181,7 @@ async function enregistrerFilm(event) {
     const successBox = document.getElementById("filmSuccess");
     errorBox.style.display = "none";
     successBox.style.display = "none";
-
     const filmId = document.getElementById("filmId").value;
-
     const payload = {
         titre: document.getElementById("filmTitre").value,
         realisateur: document.getElementById("filmRealisateur").value,
@@ -192,7 +190,6 @@ async function enregistrerFilm(event) {
         dateSortie: document.getElementById("filmDateSortie").value || null,
         synopsis: document.getElementById("filmSynopsis").value
     };
-
     let response;
     if (filmId) {
         response = await fetch(API_FILMS + "/" + filmId, {
@@ -267,12 +264,10 @@ async function chargerSalles() {
 async function ouvrirFormSalle(id) {
     const response = await fetch(API_SALLES + "/" + id);
     const salle = await response.json();
-
     document.getElementById("salleId").value = salle.id;
     document.getElementById("salleNom").value = salle.nom;
     document.getElementById("salleCapacite").value = salle.capacite;
     document.getElementById("salleEquipement").value = salle.equipement || "";
-
     document.getElementById("salleFormTitre").textContent = "Modifier une salle";
     document.getElementById("salleSubmitBtn").textContent = "Enregistrer les modifications";
     document.getElementById("salleCancelBtn").style.display = "inline-block";
@@ -380,7 +375,6 @@ async function chargerListesDeroulantes() {
         option1.value = salle.id;
         option1.textContent = salle.nom;
         seanceSalle.appendChild(option1);
-
         const option2 = document.createElement("option");
         option2.value = salle.id;
         option2.textContent = salle.nom;
@@ -391,17 +385,14 @@ async function chargerListesDeroulantes() {
 async function chargerSeances() {
     document.getElementById("filtreSalle").value = "";
     document.getElementById("filtreFilm").value = "";
-
     const response = await fetch(API_SEANCES);
     const seances = await response.json();
-
     afficherTableauSeances(seances);
 }
 
 async function filtrerSeances() {
     const salleId = document.getElementById("filtreSalle").value;
     const filmId = document.getElementById("filtreFilm").value;
-
     let url = API_SEANCES;
     if (salleId && filmId) {
         url = API_SEANCES + "?salleId=" + salleId + "&filmId=" + filmId;
@@ -410,7 +401,6 @@ async function filtrerSeances() {
     } else if (filmId) {
         url = API_SEANCES + "?filmId=" + filmId;
     }
-
     const response = await fetch(url);
     const seances = await response.json();
     afficherTableauSeances(seances);
@@ -449,20 +439,16 @@ function afficherTableauSeances(seances) {
 
 async function ouvrirFormSeance(id) {
     await chargerListesDeroulantes();
-
     document.getElementById("seanceError").style.display = "none";
     document.getElementById("seanceSuccess").style.display = "none";
-
     const response = await fetch(API_SEANCES + "/" + id);
     const seance = await response.json();
-
     document.getElementById("seanceId").value = seance.id;
     document.getElementById("seanceFilm").value = seance.filmId;
     document.getElementById("seanceSalle").value = seance.salleId;
     document.getElementById("seanceDate").value = seance.dateHeureDebut.substring(0, 10);
     document.getElementById("seanceHeure").value = seance.dateHeureDebut.substring(11, 16);
     document.getElementById("seanceTarif").value = seance.tarif;
-
     document.getElementById("seanceFormTitre").textContent = "Modifier la séance";
     document.getElementById("seanceSubmitBtn").textContent = "Enregistrer les modifications";
     document.getElementById("seanceCancelBtn").style.display = "inline-block";
@@ -486,18 +472,15 @@ async function enregistrerSeance(event) {
     const successBox = document.getElementById("seanceSuccess");
     errorBox.style.display = "none";
     successBox.style.display = "none";
-
     const seanceId = document.getElementById("seanceId").value;
     const date = document.getElementById("seanceDate").value;
     const heure = document.getElementById("seanceHeure").value;
-
     const payload = {
         filmId: document.getElementById("seanceFilm").value ? Number(document.getElementById("seanceFilm").value) : null,
         salleId: document.getElementById("seanceSalle").value ? Number(document.getElementById("seanceSalle").value) : null,
         dateHeureDebut: date && heure ? date + "T" + heure : null,
         tarif: document.getElementById("seanceTarif").value ? Number(document.getElementById("seanceTarif").value) : null
     };
-
     let response;
     if (seanceId) {
         response = await fetch(API_SEANCES + "/" + seanceId, {
@@ -512,7 +495,6 @@ async function enregistrerSeance(event) {
             body: JSON.stringify(payload)
         });
     }
-
     if (response.ok) {
         const message = seanceId ? "Séance modifiée avec succès !" : "Séance programmée avec succès !";
         await annulerModificationSeance();
